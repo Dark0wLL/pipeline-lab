@@ -1,0 +1,8 @@
+# Production-style deploy: pulls only from the Artifactory release repository.
+services:
+  app:
+    image: localhost:8081/docker-release-local/pipeline-lab:${IMAGE_TAG:-1.0.0}
+    container_name: demo-app
+    ports:
+      - "8080:8000"
+    restart: unless-stopped
