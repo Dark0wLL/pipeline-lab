@@ -1,0 +1,14 @@
+# Демонстрационный базовый образ из исходного задания; Trivy на занятии 1
+# должен показать, почему устаревшие базовые образы опасны.
+FROM python:3.8-slim
+
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+
+ARG APP_VERSION=dev
+ENV APP_VERSION=${APP_VERSION}
+
+EXPOSE 8000
+CMD ["python", "-m", "flask", "--app", "app", "run", "--host", "0.0.0.0", "--port", "8000"]
