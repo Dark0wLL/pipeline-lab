@@ -1,0 +1,41 @@
+ОТЧЁТ О ПРОВЕРКЕ ЛАБОРАТОРНОЙ РАБОТЫ
+Сквозной CI/CD-пайплайн — от коммита до деплоя
+Дата проверки: 21 декабря 2026 года
+
+ОТКРЫТЫЙ РЕПОЗИТОРИЙ
+https://github.com/Dark0wLL/pipeline-lab
+
+ПОДТВЕРЖДЕНИЕ GITHUB ACTIONS
+Последний проверенный успешный запуск:
+https://github.com/Dark0wLL/pipeline-lab/actions/runs/50886225721
+
+Ветка: main
+Коммит: 6103907cca3ce829a5a93d4e71c60b4afccd7545
+Результат: success
+
+Проверенные этапы:
+1. lint-test — успешно. Ruff завершился без ошибок; pytest: 3 passed.
+2. build-scan-push — успешно. Docker-образ собран с кэшем Buildx; Trivy проверил уровни CRITICAL и HIGH; образ опубликован в GHCR.
+3. smoke-test — успешно. Контейнер запущен; /health вернул {"status":"ok"}; корневой endpoint вернул версию, совпадающую с SHA коммита.
+
+ЧТО УЖЕ РЕАЛИЗОВАНО В РЕПОЗИТОРИИ
+- Кэш pip через actions/setup-python и Docker-слоёв через BuildKit/GitHub Actions cache.
+- Запуск workflow по main и git-тегам v*.
+- Формирование SHA-, SemVer- и latest-тегов через docker/metadata-action.
+- Сканирование Trivy с CRITICAL,HIGH и ignore-unfixed. В .trivyignore не добавлены неподтверждённые CVE.
+- Основной workflow содержит отдельные этапы lint/test, build/scan/push и smoke-test.
+- Сохранён учебный шаблон намеренно сломанного workflow; отдельный broken.yml не включён в активные workflows.
+- Файл docker-compose.deploy.yml настроен на получение образа из docker-release-local.
+- В инструкциях заданий 6 и 7 записаны команды promotion и rollback.
+
+ЧТО НЕ ПОДТВЕРЖДЕНО ТЕКУЩИМИ CI-ЛОГАМИ
+Следующие действия выполняются в локальном JFrog Container Registry и требуют проверки на машине с Docker и JFrog CLI:
+- создание remote/virtual и локальных docker-staging-local и docker-release-local репозиториев;
+- фактическая загрузка образа в staging и выполнение jf rt docker-promote;
+- наличие версии 1.0.0 в GHCR/JCR и её продвижение в release;
+- запуск приложения из release-репозитория и проверка docker compose ps;
+- выпуск следующей версии и фактический rollback на 1.0.0;
+- скриншоты локального JCR и отрицательного smoke-теста для отчёта преподавателю.
+
+ИТОГ
+Репозиторий открыт для проверки. Основная GitHub Actions-цепочка подтверждена успешным запуском. Локальные операции JCR, выпуск релизного тега и rollback не обозначены как выполненные без соответствующих логов и скриншотов.
