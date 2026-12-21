@@ -18,3 +18,11 @@ def test_health_returns_ok():
     app.config["TESTING"] = True
     payload = app.test_client().get("/health").get_json()
     assert payload == {"status": "ok"}
+
+
+def test_index_contains_release_note():
+    app.config["TESTING"] = True
+
+    payload = app.test_client().get("/").get_json()
+
+    assert payload["release_note"] == "Добавлена информация о выпуске приложения"
