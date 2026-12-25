@@ -1,18 +1,17 @@
-# JFrog Container Registry (JCR) lab environment.
-# Stop the previous artifactory-oss compose project first (docker compose down,
-# WITHOUT -v) because it uses the same host ports 8081 and 8082.
+# Local JFrog Container Registry (JCR) lab environment.
+# Credentials are loaded from the ignored .env file; never commit that file.
 services:
   postgres:
     image: postgres:16-alpine
     container_name: pipeline-lab-postgres
     environment:
-      POSTGRES_USER: artifactory
-      POSTGRES_PASSWORD: password
+      POSTGRES_USER: ${JCR_POSTGRES_USER:-artifactory}
+      POSTGRES_PASSWORD: ${JCR_POSTGRES_PASSWORD:?Set JCR_POSTGRES_PASSWORD in .env}
       POSTGRES_DB: artifactory
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U artifactory -d artifactory"]
+      test: ["CMD-SHELL", "pg_isready -U ${JCR_POSTGRES_USER:-artifactory} -d artifactory"]
       interval: 5s
       timeout: 3s
       retries: 12
@@ -29,8 +28,8 @@ services:
       JF_SHARED_DATABASE_TYPE: postgresql
       JF_SHARED_DATABASE_DRIVER: org.postgresql.Driver
       JF_SHARED_DATABASE_URL: jdbc:postgresql://postgres:5432/artifactory
-      JF_SHARED_DATABASE_USERNAME: artifactory
-      JF_SHARED_DATABASE_PASSWORD: password
+      JF_SHARED_DATABASE_USERNAME: ${JCR_POSTGRES_USER:-artifactory}
+      JF_SHARED_DATABASE_PASSWORD: ${JCR_POSTGRES_PASSWORD:?Set JCR_POSTGRES_PASSWORD in .env}
     ports:
       - "8081:8081"
       - "8082:8082"
