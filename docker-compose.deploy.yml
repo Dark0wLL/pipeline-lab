@@ -1,4 +1,4 @@
-# Production-style deploy: pulls only from the Artifactory release repository.
+# Развёртывание в production-стиле: загрузка образа только из release-репозитория Artifactory.
 services:
   app:
     image: localhost:8081/docker-release-local/pipeline-lab:${IMAGE_TAG:-1.0.0}
