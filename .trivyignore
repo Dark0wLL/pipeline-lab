@@ -1,3 +1,3 @@
-# Reviewed suppressions only.
-# Do not add CVE IDs unless they are confirmed in the current Trivy report.
-# For each suppression, document why it is not exploitable in this app and when it is revisited.
+# Только проверенные исключения.
+# Не добавляйте идентификаторы CVE, пока они не подтверждены текущим отчётом Trivy.
+# Для каждого исключения укажите, почему уязвимость неприменима к приложению и когда нужно пересмотреть решение.
