@@ -1,5 +1,5 @@
-# Intentionally broken workflow for lesson2/task04. Do not leave this
-# enabled in the repository after completing the exercise.
+# Намеренно сломанный workflow для задания lesson2/task04. Не оставляйте его
+# включённым в репозитории после выполнения упражнения.
 name: ci-broken
 
 on:
