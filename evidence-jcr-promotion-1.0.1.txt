@@ -1,0 +1,52 @@
+Проверяю готовность JCR: http://localhost:8082
+JCR готов.
+Подключение JFrog CLI подтверждено.
+Загружаю образ из GHCR remote-кэша JCR: localhost:8081/docker/dark0wll/pipeline-lab:1.0.1
+1.0.1: Pulling from docker/dark0wll/pipeline-lab
+Digest: sha256:b6925d8182aebbbc9f1d480fc02018fd00e6084b7d9ca081071552b2dcf98cf3
+Status: Image is up to date for localhost:8081/docker/dark0wll/pipeline-lab:1.0.1
+localhost:8081/docker/dark0wll/pipeline-lab:1.0.1
+Помещаю образ в staging: localhost:8081/docker-staging-local/pipeline-lab:1.0.1
+The push refers to repository [localhost:8081/docker-staging-local/pipeline-lab]
+7e491ac8ab84: Waiting
+a60f705b6f2b: Waiting
+00bfd61f23e6: Waiting
+95e67d9a68c4: Waiting
+95e67d9a68c4: Waiting
+7e491ac8ab84: Waiting
+a60f705b6f2b: Waiting
+00bfd61f23e6: Waiting
+7e491ac8ab84: Waiting
+a60f705b6f2b: Waiting
+00bfd61f23e6: Waiting
+95e67d9a68c4: Waiting
+a60f705b6f2b: Waiting
+00bfd61f23e6: Waiting
+95e67d9a68c4: Waiting
+7e491ac8ab84: Waiting
+7e491ac8ab84: Waiting
+a60f705b6f2b: Waiting
+00bfd61f23e6: Waiting
+95e67d9a68c4: Waiting
+00bfd61f23e6: Waiting
+95e67d9a68c4: Waiting
+7e491ac8ab84: Waiting
+a60f705b6f2b: Waiting
+7e491ac8ab84: Layer already exists
+a60f705b6f2b: Layer already exists
+95e67d9a68c4: Layer already exists
+b5bace5bcd29: Layer already exists
+4816c044f34f: Layer already exists
+37bed63be9d7: Layer already exists
+00bfd61f23e6: Layer already exists
+7c28d7d91a09: Layer already exists
+e741d9f98fb9: Layer already exists
+1.0.1: digest: sha256:b6925d8182aebbbc9f1d480fc02018fd00e6084b7d9ca081071552b2dcf98cf3 size: 1999
+Копирую проверенный образ из staging в release.
+15:22:19 [Info] Promoted image pipeline-lab to: docker-release-local repository.
+Проверяю, что образ доступен из release.
+1.0.1: Pulling from docker-release-local/pipeline-lab
+Digest: sha256:b6925d8182aebbbc9f1d480fc02018fd00e6084b7d9ca081071552b2dcf98cf3
+Status: Image is up to date for localhost:8081/docker-release-local/pipeline-lab:1.0.1
+localhost:8081/docker-release-local/pipeline-lab:1.0.1
+Promotion версии 1.0.1 завершён.

@@ -1,0 +1,13 @@
+Deploy 1.0.0
+2026-12-25T15:13:48+03:00
+HEALTH:
+{"status":"ok"}
+
+APPLICATION:
+{"service":"demo-app","version":"1.0.0"}
+
+CONTAINERS:
+NAME                    IMAGE                                                    COMMAND                  SERVICE       CREATED      STATUS                 PORTS
+demo-app                localhost:8081/docker-release-local/pipeline-lab:1.0.0   "python -m flask --a…"   app           3 days ago   Up 2 hours             0.0.0.0:8080->8000/tcp, [::]:8080->8000/tcp
+pipeline-lab-jcr        releases-docker.jfrog.io/jfrog/artifactory-jcr:latest    "/usr/local/bin/fips…"   artifactory   3 days ago   Up 2 hours (healthy)   0.0.0.0:8081-8082->8081-8082/tcp, [::]:8081-8082->8081-8082/tcp
+pipeline-lab-postgres   postgres:16-alpine                                       "docker-entrypoint.s…"   postgres      3 days ago   Up 2 hours (healthy)   5432/tcp

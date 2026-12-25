@@ -1,0 +1,18 @@
+Проверяю готовность JCR: http://localhost:8082
+JCR готов.
+Разворачиваю версию 1.0.1 только из release.
+ Image localhost:8081/docker-release-local/pipeline-lab:1.0.1 Pulling 
+ Image localhost:8081/docker-release-local/pipeline-lab:1.0.1 Pulled 
+time="2026-12-25T15:21:03+03:00" level=warning msg="Found orphan containers (pipeline-lab-jcr, pipeline-lab-postgres) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container demo-app Recreate 
+ app The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8.5) and no specific platform was requested 
+ Container demo-app Recreated 
+ Container demo-app Starting 
+ Container demo-app Started 
+Ответ /health: {"status":"ok"}
+Ответ /: {"release_note":"\u0414\u043e\u0431\u0430\u0432\u043b\u0435\u043d\u0430 \u0438\u043d\u0444\u043e\u0440\u043c\u0430\u0446\u0438\u044f \u043e \u0432\u044b\u043f\u0443\u0441\u043a\u0435 \u043f\u0440\u0438\u043b\u043e\u0436\u0435\u043d\u0438\u044f","service":"demo-app","version":"1.0.1"}
+Проверка успешна: приложение версии 1.0.1 работает.
+NAME                    IMAGE                                                    COMMAND                  SERVICE       CREATED         STATUS                 PORTS
+demo-app                localhost:8081/docker-release-local/pipeline-lab:1.0.1   "python -m flask --a…"   app           5 seconds ago   Up 2 seconds           0.0.0.0:8080->8000/tcp, [::]:8080->8000/tcp
+pipeline-lab-jcr        releases-docker.jfrog.io/jfrog/artifactory-jcr:latest    "/usr/local/bin/fips…"   artifactory   3 days ago      Up 2 hours (healthy)   0.0.0.0:8081-8082->8081-8082/tcp, [::]:8081-8082->8081-8082/tcp
+pipeline-lab-postgres   postgres:16-alpine                                       "docker-entrypoint.s…"   postgres      3 days ago      Up 2 hours (healthy)   5432/tcp
