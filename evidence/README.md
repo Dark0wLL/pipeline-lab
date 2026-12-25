@@ -1,58 +1,63 @@
 # Материалы для отчёта
 
-Сохраняй скриншоты и текстовые логи в соответствующие папки. Перед публикацией проверь, что на них нет PAT, паролей, ключа JCR, файлов конфигурации JFrog CLI и других секретов.
+Актуальный перечень доказательств, сверенный с файлами в репозитории. Перед публикацией проверяй, что на скриншотах и в логах нет PAT, паролей, ключа JCR, файлов конфигурации JFrog CLI и других секретов.
 
 ## Занятие 1
 
-- [ ] `lesson1/01-github-repository.png` — публичный GitHub repository.
-- [ ] `lesson1/02-lint-test-green.png` — успешный lint-test.
-- [ ] `lesson1/03-trivy-before-fix.png` — исторический Trivy run с CRITICAL findings.
-- [ ] `lesson1/04-trivy-after-fix.png` — успешный Trivy scan после обновления Dockerfile.
-- [ ] `lesson1/05-ghcr-tags.png` — SHA, SemVer и latest в GHCR.
-- [ ] `lesson1/06-jcr-remote-virtual.png` — remote и virtual repositories в JCR.
-- [ ] `lesson1/07-deploy-health.png` — curl /health, curl / и compose ps.
+- [x] `lesson1/01-github-repository.png` — публичный GitHub repository.
+- [x] `lesson1/02-lint-test-green.png` — успешный lint-test.
+- [x] `lesson1/03-trivy-before-fix.png` — исторический Trivy run с CRITICAL findings.
+- [x] `lesson1/04-trivy-after-fix.png` — успешный Trivy scan после обновления Dockerfile.
+- [x] `lesson1/05-ghcr-tags.png` — SHA, SemVer и latest в GHCR.
+- [x] `lesson1/06-jcr-remote-virtual.png` — remote и virtual repositories в JCR.
+- [x] `lesson1/07-deploy-health.png` — curl /health, curl / и compose ps.
 
 ## Задание 1 — Cache
 
-- [ ] `task01/01-uncached-build.png` — запуск до BuildKit cache.
-- [ ] `task01/02-cached-build.png` — запуск с BuildKit cache.
-- [ ] В отчёте указать времена 12 s и 5 s из зафиксированных Actions logs (ссылки приведены в отчёте).
+- [x] `lesson2/task01-cache/task01-uncached-build.png` — сборка без BuildKit layer cache.
+- [x] `lesson2/task01-cache/task01-cached-build.png` — сборка с BuildKit layer cache.
+- [x] В отчёте указаны фактические времена 12 s и 5 s из Actions logs.
 
 ## Задание 2 — Tags
 
-- [ ] `task02/01-ghcr-tags.png` — теги релиза 1.0.0 и SHA.
-- [ ] `task02/02-release-version.png` — ответ приложения после deploy тега.
+- [x] `lesson2/task02-tag-version/02-ghcr-tags.png` — теги релиза 1.0.0 и SHA.
+- [x] `lesson2/task02-tag-version/03-release-version-response.png` — ответ приложения после deploy версии.
+- [x] Дополнительно: `lesson2/task02-tag-version/task02-docker-images.png`.
 
 ## Задание 3 — Trivy
 
-- [ ] `task03/01-original-findings.png` — первоначальные 9 CRITICAL findings.
-- [ ] `task03/02-clean-scan.png` — итоговый scan с 0 CRITICAL/HIGH findings.
-- [ ] Если в будущем появятся подавления, приложить CVE, обоснование и дату пересмотра. Не добавлять выдуманные CVE.
+- [x] `lesson2/task03-trivyignore/01-original-findings.png` — первоначальные 9 CRITICAL findings.
+- [x] `lesson2/task03-trivyignore/05-trivy-after-fix.png` — итоговый scan без CRITICAL/HIGH findings.
+- В текущем `.trivyignore` нет добавленных CVE-подавлений. Не добавлять выдуманные CVE.
 
 ## Задание 4 — Broken pipeline
 
-- [ ] `task04/01-yaml-error.png` — первая ошибка.
-- [ ] `task04/02-invalid-image-name.png` — ошибка имени образа.
-- [ ] `task04/03-ghcr-auth-error.png` — ошибка отсутствующей авторизации.
-- [ ] `task04/04-fixed-pipeline.png` — успешный итоговый pipeline.
+- [ ] Исторические скриншоты трёх промежуточных ошибок (YAML, invalid image name, GHCR auth) не сохранились.
+- [x] `lesson2/task04-broken-pipeline/04-fixed-pipeline.png` — успешный итоговый pipeline.
 
-Если исторические логи трёх ошибок не сохранились, не создавай скриншоты задним числом. В отчёте оставь разбор шаблона и отметь отсутствие промежуточных прогонов.
+Промежуточные ошибки не создавались задним числом. В отчёте есть разбор ошибок учебного шаблона и пояснение об отсутствии исторических прогонов.
 
 ## Задание 5 — Smoke
 
-- [ ] `task05/01-smoke-green.png` — успешный smoke-test.
-- [ ] `task05/02-smoke-negative.png` — ручной запуск с `simulate_smoke_failure = true`, job должна быть красной.
-- [ ] `task05/03-smoke-cleanup.png` — cleanup после ошибки.
+- [x] `lesson2/task05-smoke-test/06-smoke-test-success.png` — успешный smoke-test.
+- [x] `lesson2/task05-smoke-test/07-smoke-test-negative.png` — ручной запуск с `simulate_smoke_failure = true`.
+- [x] `lesson2/task05-smoke-test/08-smoke-test-cleanup.png` — cleanup после ошибки.
 
-## Задания 6–8 — локальный JCR
+## Задания 6–8 — локальный JCR, promotion, deploy и rollback
 
-- [ ] `jcr/01-repositories.png` — docker-ghcr, docker, docker-staging-local, docker-release-local.
-- [ ] `jcr/02-promotion-1.0.0.txt` — реальный вывод promotion 1.0.0.
-- [ ] `jcr/03-release-1.0.0.png` — образ в release repository.
-- [ ] `jcr/04-deploy-1.0.0.txt` — curl и compose ps после deploy 1.0.0.
-- [ ] `jcr/05-promotion-1.0.1.txt` — реальный вывод promotion 1.0.1.
-- [ ] `jcr/06-deploy-1.0.1.txt` — curl и compose ps после deploy 1.0.1.
-- [ ] `jcr/07-rollback-1.0.0.txt` — curl и compose ps после rollback.
-- [ ] В отчёте указать фактическое время rollback, измеренное секундомером или по timestamp логов.
+Скриншоты:
+- [x] `lesson2/task06-promotion/09-jcr-repositories.png` — docker-ghcr, docker, docker-staging-local и docker-release-local.
+- [x] `lesson2/task06-promotion/10-jcr-release-1.0.0.png` — образ в release repository.
+- [x] `lesson2/task06-promotion/11-jcr-virtual-image.png` — образ доступен через virtual repository.
+
+Реальные локальные логи:
+- [x] `evidence-jcr-promotion-1.0.0.txt` — promotion версии 1.0.0.
+- [x] `evidence-jcr-deploy-1.0.0.txt` — health, версия приложения и compose ps после deploy 1.0.0.
+- [x] `evidence-jcr-promotion-1.0.1.txt` — promotion версии 1.0.1.
+- [x] `evidence-jcr-deploy-1.0.1.txt` — health, версия приложения и compose ps после deploy 1.0.1.
+- [x] `evidence-jcr-rollback-1.0.0.txt` — rollback с 1.0.1 на 1.0.0 и проверки после отката.
+- [x] Фактическое время rollback: 3 секунды.
+
+Полный CI цикл подтверждён успешным GitHub Actions run [51757682674](https://github.com/Dark0wLL/pipeline-lab/actions/runs/51757682674): lint-test, build-scan-push и smoke-test завершились успешно. Локальный JCR цикл подтверждён указанными выше логами.
 
 Не публикуй `jcr-keys/master.key`, PAT, пароли, `~/.jfrog/` или Docker credentials.
