@@ -31,6 +31,22 @@ git push → GitHub Actions: lint → test → build → Trivy → push в GHCR
 - Trivy проверяет `CRITICAL,HIGH`, учитывает `ignore-unfixed` и корневой `.trivyignore`.
 - Docker-контейнер запускает приложение через Gunicorn от непривилегированного пользователя.
 
+### Подготовка локального JCR
+
+Скопируйте пример переменных, задайте свой локальный пароль PostgreSQL и создайте master key:
+
+```bash
+cp .env.example .env
+# Отредактируйте .env и задайте уникальный JCR_POSTGRES_PASSWORD.
+mkdir -p jcr-keys
+openssl rand -hex 32 > jcr-keys/master.key
+chmod 600 jcr-keys/master.key
+docker compose up -d
+docker compose ps
+```
+
+Файлы `.env` и `jcr-keys/` исключены из Git. Не загружайте пароли, PAT, JCR master key или конфигурацию JFrog CLI в публичный репозиторий.
+
 ### Проверка отрицательного smoke-сценария
 
 Чтобы убедиться, что smoke-test действительно блокирует приложение с HTTP 500:
@@ -48,23 +64,6 @@ git push → GitHub Actions: lint → test → build → Trivy → push в GHCR
 Требуются Git, Docker Desktop или Colima, Python 3.12+, GitHub-аккаунт и JFrog CLI.
 
 **Важно про JCR:** эта лабораторная использует JFrog Container Registry (JCR), поскольку предыдущий образ `artifactory-oss` не поддерживает Docker-репозитории. Два стенда используют порты 8081/8082 одновременно, поэтому остановите старый compose-проект командой `docker compose down` (без `-v`) перед запуском этого стенда. Это сохраняет его volumes и данные.
-
-Для локального стенда создайте ключ, который нельзя коммитить в публичный GitHub-репозиторий:
-
-```bash
-mkdir -p jcr-keys
-openssl rand -hex 32 > jcr-keys/master.key
-chmod 600 jcr-keys/master.key
-```
-
-Затем запускайте JCR:
-
-```bash
-docker compose up -d
-docker compose ps
-```
-
-Примите EULA в UI `http://localhost:8082` и установите Base URL `http://localhost:8081`.
 
 ## Оценка
 
