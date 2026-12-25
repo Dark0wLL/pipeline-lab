@@ -8,8 +8,10 @@
 
 1. Репозиторий `Dark0wLL/pipeline-lab` создан публичным.
 2. JCR — бесплатная версия Artifactory с поддержкой Docker. Старый `artifactory-oss` не поддерживает Docker-репозитории. Перед запуском нового стенда остановите старый compose-проект командой `docker compose down` (без `-v`, чтобы сохранить данные).
-3. Создайте локальный мастер-ключ и не коммитьте его:
+3. Создайте локальный env-файл и master key:
    ```bash
+   cp .env.example .env
+   # Измените JCR_POSTGRES_PASSWORD в .env.
    mkdir -p jcr-keys
    openssl rand -hex 32 > jcr-keys/master.key
    chmod 600 jcr-keys/master.key
@@ -44,7 +46,7 @@ kill %1
 
 ## Шаг 3. Сборка Docker
 
-В workflow отдельная job собирает Docker-образ. SHA-тег однозначно связывает образ с коммитом.
+В workflow отдельная job собирает Docker-образ. SHA-тег однозначно связывает образ с коммитом. Docker-слои кешируются через BuildKit/GitHub Actions cache.
 
 ## Шаг 4. Trivy
 
@@ -75,4 +77,4 @@ Workflow использует автоматически выдаваемый `G
 - GHCR package с SHA/SemVer/latest tags;
 - JCR remote/virtual repositories;
 - вывод `curl` и `docker compose ps`;
-- запуск контейнера с именем пользователя `app` (при необходимости — `docker inspect`).
+- запуск контейнера от пользователя `app` (при необходимости — `docker inspect`).
