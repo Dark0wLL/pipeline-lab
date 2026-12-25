@@ -1,255 +1,234 @@
-# ОТЧЁТ О ПРОВЕРКЕ ЛАБОРАТОРНОЙ РАБОТЫ
+# ОТЧЁТ О ВЫПОЛНЕНИИ ЛАБОРАТОРНОЙ РАБОТЫ
 ## Сквозной CI/CD-пайплайн — от коммита до деплоя
 
-Дата проверки: 22 декабря 2026 года
+Дата актуализации отчёта: 25 декабря 2026 года
 
-## ОТКРЫТЫЙ РЕПОЗИТОРИЙ
+Репозиторий с решением: https://github.com/Dark0wLL/pipeline-lab
+Исходное задание: https://github.com/vladoky/pipeline-lab-students
 
-https://github.com/Dark0wLL/pipeline-lab
+> Важно: GitHub Actions можно проверить по публичным логам. Операции в локальном JFrog Container Registry выполняются на машине разработчика и не видны из GitHub. Для них ниже отмечены места, куда нужно вставить фактические terminal logs и screenshots. Никакие локальные результаты не подменяются вымышленными доказательствами.
 
-## ПОДТВЕРЖДЕНИЕ GITHUB ACTIONS
+## 1. Занятие 1 — базовая цепочка
 
-### Релиз 1.0.1
+Реализованы приложение Flask, unit-тесты, Dockerfile, GitHub Actions, сборка и сканирование контейнера, публикация в GHCR и smoke-test.
 
-https://github.com/Dark0wLL/pipeline-lab/actions/runs/50903543437
+Публичные успешные запуски до текущего hardening PR:
 
-Тег: v1.0.1
-Коммит: 8906b38462bcf1300adc98a08c5e4f96f67fa11c
-Результат: success
+- main, commit `8906b38462bcf1300adc98a08c5e4f96f67fa11c`: https://github.com/Dark0wLL/pipeline-lab/actions/runs/50903029211
+- main, commit `5cbcb68f5fccfde9305bf5a1aa2d3958987c96f3`: https://github.com/Dark0wLL/pipeline-lab/actions/runs/50905044041
+- tag `v1.0.0`: https://github.com/Dark0wLL/pipeline-lab/actions/runs/50899300711
+- tag `v1.0.1`: https://github.com/Dark0wLL/pipeline-lab/actions/runs/50903543437
 
-Успешно выполнены все три этапа:
-1. lint-test — Ruff без ошибок, pytest: 4 passed.
-2. build-scan-push — Docker-образ собран, проверен Trivy и опубликован в GHCR.
-3. smoke-test — контейнер запущен, /health вернул {"status":"ok"}, версия приложения проверена.
+Во всех указанных успешных запусках завершились три job: lint-test, build-scan-push и smoke-test.
 
-### Основная ветка main
+### 1.1. Локальное приложение
 
-https://github.com/Dark0wLL/pipeline-lab/actions/runs/50903029211
+Реализованы endpoints:
 
-Коммит: 8906b38462bcf1300adc98a08c5e4f96f67fa11c
-Результат: success.
+- `GET /` — имя сервиса, версия и release note;
+- `GET /health` — JSON со статусом `ok`.
 
-### Релиз 1.0.0
+Изначально тесты проверяли HTTP 200, версию, health и release note. В ветке hardening тесты расширены до пяти и используют pytest fixture.
 
-https://github.com/Dark0wLL/pipeline-lab/actions/runs/50899300711
+### 1.2. Docker и runtime
 
-Тег: v1.0.0
-Результат: success. Все три этапа GitHub Actions завершились успешно.
+Итоговая конфигурация hardening branch:
 
-## ЧТО РЕАЛИЗОВАНО В РЕПОЗИТОРИИ
+- Python 3.12 slim;
+- системные пакеты обновляются во время сборки;
+- Flask запускается через Gunicorn, а не встроенный development server;
+- процесс работает от непривилегированного пользователя UID/GID 10001;
+- добавлен Docker HEALTHCHECK;
+- `.dockerignore` исключает тесты и dev-зависимости из runtime image;
+- deploy Compose использует release repository, read-only filesystem, tmpfs для /tmp, no-new-privileges и drop capabilities.
 
-- Кэш pip через actions/setup-python и Docker-слоёв через BuildKit/GitHub Actions cache.
-- Запуск workflow по main и git-тегам v*.
-- Формирование SHA-, SemVer- и latest-тегов через docker/metadata-action.
-- Сканирование Trivy с уровнями CRITICAL,HIGH и параметром ignore-unfixed.
-- Отдельные этапы lint/test, build/scan/push и smoke-test.
-- Учебный шаблон намеренно сломанного workflow сохранён; broken.yml не включён в активные workflows.
-- docker-compose.deploy.yml настроен на получение образа из docker-release-local.
-- Добавлен сценарий scripts/jcr-release-cycle.sh для promotion, deployment и rollback.
-- Добавлена инструкция lesson2/JCR_ЗАДАНИЯ_6_8.md.
-- В приложении реализовано поле release_note с описанием выпуска версии 1.0.1.
-- Добавлен тест test_index_contains_release_note.
+Проверка этой новой конфигурации должна быть подтверждена успешным CI run после открытия PR.
 
-## ПРОВЕРКА JFROG CONTAINER REGISTRY (ЗАДАНИЕ 6)
+## 2. Задание 1 — pip и Docker cache
 
-Локальный JFrog Container Registry успешно настроен и проверен.
+В workflow настроены:
 
-Созданы и проверены Docker-репозитории:
-- docker-ghcr — remote-репозиторий для GHCR.
-- docker — virtual-репозиторий.
-- docker-staging-local — локальный staging-репозиторий.
-- docker-release-local — локальный release-репозиторий.
+- pip cache через `actions/setup-python`;
+- BuildKit cache через `cache-from: type=gha` и `cache-to: type=gha,mode=max`.
 
-Подтверждена загрузка образов из GHCR через JCR.
+Фактические времена build steps из GitHub Actions logs от 21 декабря 2026 года:
 
-Для версии 1.0.0 выполнены:
-1. Загрузка образа из GHCR через JCR.
-2. Публикация образа в docker-staging-local.
-3. Promotion в docker-release-local командой jf rt docker-promote.
-4. Загрузка образа из release-репозитория.
-5. Развёртывание приложения из release-репозитория.
-6. Проверка доступности приложения через HTTP.
+| Запуск | Шаг сборки | Время |
+|---|---|---:|
+| https://github.com/Dark0wLL/pipeline-lab/actions/runs/50885270508 | Build image, без BuildKit layer cache | 12 s |
+| https://github.com/Dark0wLL/pipeline-lab/actions/runs/50885976932 | Build image with GitHub Actions layer cache | 5 s |
 
-Для версии 1.0.1 повторён полный цикл:
-1. Загрузка образа из виртуального JCR-репозитория.
-2. Публикация в docker-staging-local.
-3. Promotion командой jf rt docker-promote.
-4. Успешная загрузка из docker-release-local.
-5. Развёртывание версии 1.0.1.
+Разница составила 7 секунд, или около 58% для самого шага сборки. Это наблюдение по двум последовательным CI прогонам, а не контролируемый benchmark; на длительность влияют runner и состояние кэша.
 
-Promotion обеих версий завершился успешно.
+В более позднем запуске 50905044041 BuildKit импортировал cache manifest, а несколько Dockerfile layers были помечены `CACHED`.
 
-## ПРОВЕРКА ВЫПУСКА НОВОЙ ВЕРСИИ (ЗАДАНИЕ 7)
+## 3. Задание 2 — версия из Git-тега
 
-В приложении добавлено описание выпуска:
+Workflow запускается на тегах `v*`.
 
-«Добавлена информация о выпуске приложения»
+Настроены:
 
-Локальные проверки:
-- python -m pytest app/tests -v — 4 passed.
-- python -m ruff check app — All checks passed!
+- `sha-<full commit hash>` для идентификации исходного коммита;
+- SemVer из Git-тега без начальной буквы `v`;
+- `latest` только для default branch.
 
-Изменения отправлены в GitHub. Запуски GitHub Actions для main и релизного тега v1.0.1 завершились успешно.
+Проверены релизные запуски:
 
-После развёртывания версии 1.0.1 корневой endpoint вернул:
-{"release_note":"Добавлена информация о выпуске приложения","service":"demo-app","version":"1.0.1"}
+- `v1.0.0`: https://github.com/Dark0wLL/pipeline-lab/actions/runs/50899300711
+- `v1.0.1`: https://github.com/Dark0wLL/pipeline-lab/actions/runs/50903543437
 
-Проверка /health вернула HTTP 200 OK и {"status":"ok"}.
+В логах `v1.0.1` metadata-action сформировал SemVer `1.0.1` и SHA-тег `sha-8906b38462bcf1300adc98a08c5e4f96f67fa11c`.
 
-## ПРОВЕРКА ROLLBACK (ЗАДАНИЕ 8)
+## 4. Задание 3 — Trivy и HIGH findings
 
-Проверен откат приложения с версии 1.0.1 на предыдущую версию 1.0.0.
+Сканирование настроено на `CRITICAL,HIGH`, `ignore-unfixed: true` и корневой `.trivyignore`.
 
-Выполнена команда:
-IMAGE_TAG=1.0.0 docker compose -f docker-compose.deploy.yml up -d
+### 4.1. Первоначальный результат
 
-После отката корневой endpoint вернул:
-{"service":"demo-app","version":"1.0.0"}
+В раннем запуске на старом базовом образе Trivy обнаружил 9 CRITICAL findings. Среди них:
 
-Подтверждено успешное переключение приложения на предыдущий релиз из docker-release-local.
+| CVE | Пакет | Статус | Установленная версия | Исправленная версия |
+|---|---|---|---|---|
+| CVE-2026-33845 | libgnutls30 | fixed | 3.7.9-2+deb12u3 | 3.7.9-2+deb12u7 |
+| CVE-2025-7458 | libsqlite3-0 | affected | 3.40.1-2 | в отчёте Trivy не указана |
+| CVE-2023-45853 | zlib1g | will_not_fix | 1:1.2.13.dfsg-1 | не указана |
 
-## ДОПОЛНИТЕЛЬНЫЕ ЗАМЕЧАНИЯ
+Лог запуска: https://github.com/Dark0wLL/pipeline-lab/actions/runs/50884917430
 
-При запуске контейнера на Mac с архитектурой ARM Docker вывел предупреждение: образ собран для linux/amd64, а хост использует linux/arm64.
+### 4.2. Принятое решение
 
-Несмотря на предупреждение, контейнер успешно запустился, HTTP-проверки приложения прошли.
+Не все CVE можно исправить немедленно: часть уязвимостей относится к системным пакетам базового Debian image, для части исправленная версия ещё не опубликована, а некоторые записи имеют статус `will_not_fix`. В таких случаях нельзя придумывать версию исправления или без разбора подавлять CVE.
 
-Скриншоты локального JCR и отрицательного smoke-теста отдельно не приложены. Их наличие в отчёте не заявляется.
+Принятые меры:
 
-## ИТОГ
+1. Использовать актуальный Python slim base image.
+2. Обновлять доступные системные security packages через apt.
+3. Оставлять `ignore-unfixed: true`, чтобы не блокировать сборку по находкам без доступного исправления.
+4. Не добавлять неподтверждённые CVE в `.trivyignore`.
 
-Основная CI/CD-цепочка успешно проверена: от коммита и автоматических тестов до сборки, сканирования, публикации Docker-образа и smoke-теста.
+В успешном запуске `v1.0.1` Trivy 0.70.0 обнаружил 0 CRITICAL/HIGH уязвимостей в проверенном образе Debian 13.8: https://github.com/Dark0wLL/pipeline-lab/actions/runs/50903543437
 
-Локальная интеграция с JFrog Container Registry подтверждена реальными операциями загрузки, promotion и deployment.
+В hardening branch версия самого Trivy обновлена до 0.77.0. Поэтому после merge требуется сохранить новый scan result и проверить, что актуальная база уязвимостей не выявляет новых CRITICAL/HIGH findings.
 
-Для версий 1.0.0 и 1.0.1 подтверждена публикация в release-репозиторий. Новая версия 1.0.1 успешно развёрнута, затем выполнен rollback на 1.0.0.
+## 5. Задание 4 — исправление broken pipeline
 
-Задания 6, 7 и 8 проверены на практике.
-EOFcat > ОТЧЕТ_О_ПРОВЕРКЕ.txt <<'EOF'
-# ОТЧЁТ О ПРОВЕРКЕ ЛАБОРАТОРНОЙ РАБОТЫ
-## Сквозной CI/CD-пайплайн — от коммита до деплоя
+В учебном `templates/ci-broken.yml` разобраны три ошибки:
 
-Дата проверки: 22 декабря 2026 года
+| Ошибка | Исправление в рабочей конфигурации |
+|---|---|
+| Неверный YAML отступ: шаг Ruff вложен в предыдущий шаг | Сделать каждый шаг отдельным элементом списка `steps` |
+| Имя образа содержит заглавные буквы `DEMO-APP` | Использовать lowercase image name `ghcr.io/dark0wll/pipeline-lab` |
+| Перед публикацией отсутствует авторизация в GHCR | Добавить `docker/login-action` с `GITHUB_TOKEN` |
 
-## ОТКРЫТЫЙ РЕПОЗИТОРИЙ
+В активных workflows отдельного `broken.yml` нет — намеренно сломанный файл сохранён только как учебный шаблон.
 
-https://github.com/Dark0wLL/pipeline-lab
+**Ограничение доказательств:** в текущем публичном наборе логов не найдено подтверждение трёх последовательных запусков именно этого broken workflow. Исправления видны в итоговом workflow и сопоставлены с шаблоном, но промежуточные скриншоты нельзя создавать задним числом.
 
-## ПОДТВЕРЖДЕНИЕ GITHUB ACTIONS
+## 6. Задание 5 — Smoke test
 
-### Релиз 1.0.1
+В workflow есть отдельная job `smoke`, зависящая от успешной публикации Docker image.
 
-https://github.com/Dark0wLL/pipeline-lab/actions/runs/50903543437
+Она:
 
-Тег: v1.0.1
-Коммит: 8906b38462bcf1300adc98a08c5e4f96f67fa11c
-Результат: success
+1. Авторизуется в GHCR и скачивает образ текущего commit SHA.
+2. Запускает контейнер.
+3. Ожидает успешный ответ `/health`.
+4. Проверяет JSON status и версию приложения.
+5. Удаляет контейнер через cleanup step с `if: always()`.
 
-Успешно выполнены все три этапа:
-1. lint-test — Ruff без ошибок, pytest: 4 passed.
-2. build-scan-push — Docker-образ собран, проверен Trivy и опубликован в GHCR.
-3. smoke-test — контейнер запущен, /health вернул {"status":"ok"}, версия приложения проверена.
+Успешные smoke-test jobs видны в запусках main и тегов, перечисленных в разделе 1.
 
-### Основная ветка main
+### Контролируемый негативный сценарий
 
-https://github.com/Dark0wLL/pipeline-lab/actions/runs/50903029211
+В hardening branch добавлен ручной input `simulate_smoke_failure`. При значении `true` запускается временное тестовое Flask-приложение с ответом HTTP 500 на `/health`. Проверка должна завершиться ошибкой, после чего cleanup должен удалить контейнер.
 
-Коммит: 8906b38462bcf1300adc98a08c5e4f96f67fa11c
-Результат: success.
+**После merge необходимо выполнить вручную:**
 
-### Релиз 1.0.0
+- GitHub → Actions → ci → Run workflow → branch main → `simulate_smoke_failure = true`;
+- сохранить ссылку на красный запуск и скриншот упавшей job;
+- повторить запуск с `false` и сохранить зелёный запуск.
 
-https://github.com/Dark0wLL/pipeline-lab/actions/runs/50899300711
+Ссылку на фактический отрицательный запуск добавить сюда: **[добавить после выполнения]**.
 
-Тег: v1.0.0
-Результат: success. Все три этапа GitHub Actions завершились успешно.
+## 7. Задание 6 — Promotion staging → release
 
-## ЧТО РЕАЛИЗОВАНО В РЕПОЗИТОРИИ
+В репозитории есть `scripts/jcr-release-cycle.sh`, поддерживающий команды:
 
-- Кэш pip через actions/setup-python и Docker-слоёв через BuildKit/GitHub Actions cache.
-- Запуск workflow по main и git-тегам v*.
-- Формирование SHA-, SemVer- и latest-тегов через docker/metadata-action.
-- Сканирование Trivy с уровнями CRITICAL,HIGH и параметром ignore-unfixed.
-- Отдельные этапы lint/test, build/scan/push и smoke-test.
-- Учебный шаблон намеренно сломанного workflow сохранён; broken.yml не включён в активные workflows.
-- docker-compose.deploy.yml настроен на получение образа из docker-release-local.
-- Добавлен сценарий scripts/jcr-release-cycle.sh для promotion, deployment и rollback.
-- Добавлена инструкция lesson2/JCR_ЗАДАНИЯ_6_8.md.
-- В приложении реализовано поле release_note с описанием выпуска версии 1.0.1.
-- Добавлен тест test_index_contains_release_note.
+```bash
+bash scripts/jcr-release-cycle.sh promote 1.0.0
+bash scripts/jcr-release-cycle.sh deploy 1.0.0
+```
 
-## ПРОВЕРКА JFROG CONTAINER REGISTRY (ЗАДАНИЕ 6)
+Скрипт проверяет доступность JCR, Docker и JFrog CLI, загружает image через virtual repository, публикует его в staging и выполняет promotion в release с `--copy`.
 
-Локальный JFrog Container Registry успешно настроен и проверен.
+В локальном JCR должны быть созданы:
 
-Созданы и проверены Docker-репозитории:
-- docker-ghcr — remote-репозиторий для GHCR.
-- docker — virtual-репозиторий.
-- docker-staging-local — локальный staging-репозиторий.
-- docker-release-local — локальный release-репозиторий.
+- `docker-ghcr` — remote GHCR;
+- `docker` — virtual;
+- `docker-staging-local` — staging;
+- `docker-release-local` — release.
 
-Подтверждена загрузка образов из GHCR через JCR.
+В предыдущей версии отчёта пользователь указал, что promotion и deployment версий 1.0.0 и 1.0.1 были выполнены. Эти операции не отображаются в GitHub Actions, поэтому для сдачи следует приложить реальные локальные доказательства:
 
-Для версии 1.0.0 выполнены:
-1. Загрузка образа из GHCR через JCR.
-2. Публикация образа в docker-staging-local.
-3. Promotion в docker-release-local командой jf rt docker-promote.
-4. Загрузка образа из release-репозитория.
-5. Развёртывание приложения из release-репозитория.
-6. Проверка доступности приложения через HTTP.
+- вывод `jf rt docker-promote`;
+- скриншот image в `docker-release-local`;
+- вывод `curl` и `docker compose ps` после deploy.
 
-Для версии 1.0.1 повторён полный цикл:
-1. Загрузка образа из виртуального JCR-репозитория.
-2. Публикация в docker-staging-local.
-3. Promotion командой jf rt docker-promote.
-4. Успешная загрузка из docker-release-local.
-5. Развёртывание версии 1.0.1.
+Папка и имена файлов перечислены в `evidence/README.md`.
 
-Promotion обеих версий завершился успешно.
+## 8. Задание 7 — Rollback
 
-## ПРОВЕРКА ВЫПУСКА НОВОЙ ВЕРСИИ (ЗАДАНИЕ 7)
+Скрипт поддерживает возврат к ранее опубликованной версии:
 
-В приложении добавлено описание выпуска:
+```bash
+bash scripts/jcr-release-cycle.sh rollback 1.0.0
+```
 
-«Добавлена информация о выпуске приложения»
+В предыдущем отчёте заявлен сценарий перехода с 1.0.1 обратно на 1.0.0. Для завершения отчёта нужно приложить терминальный вывод и фактическое время операции.
 
-Локальные проверки:
-- python -m pytest app/tests -v — 4 passed.
-- python -m ruff check app — All checks passed!
+Фактическое время rollback: **[вписать измеренное время]**.
 
-Изменения отправлены в GitHub. Запуски GitHub Actions для main и релизного тега v1.0.1 завершились успешно.
+Ответы на вопросы:
 
-После развёртывания версии 1.0.1 корневой endpoint вернул:
-{"release_note":"Добавлена информация о выпуске приложения","service":"demo-app","version":"1.0.1"}
+1. Rollback быстрее нового выпуска, поскольку готовый image уже находится в release repository: не нужны повторная сборка, сканирование и публикация.
+2. Если собирать image на сервере при каждом deploy, откат зависел бы от доступности исходников, package registry, build toolchain и успешности повторной сборки; результат также мог бы отличаться от ранее протестированного image.
+3. `latest` — подвижный тег, который указывает на текущий образ и не фиксирует прошлый релиз. SemVer и commit SHA позволяют однозначно выбрать ранее выпущенную версию.
 
-Проверка /health вернула HTTP 200 OK и {"status":"ok"}.
+## 9. Задание 8 — Полный цикл
 
-## ПРОВЕРКА ROLLBACK (ЗАДАНИЕ 8)
+Основная последовательность реализована в workflow и release helper script:
 
-Проверен откат приложения с версии 1.0.1 на предыдущую версию 1.0.0.
+1. Lint, tests, Docker build, Trivy, GHCR push и smoke-test.
+2. Релизные теги `v1.0.0` и `v1.0.1`.
+3. Promotion через staging в release.
+4. Deployment только из `docker-release-local`.
+5. Возврат на предыдущую версию через rollback.
 
-Выполнена команда:
-IMAGE_TAG=1.0.0 docker compose -f docker-compose.deploy.yml up -d
+GitHub подтверждает успешные CI jobs для main, v1.0.0 и v1.0.1. Локальные JCR screenshots и фактический замер rollback прикладываются отдельно.
 
-После отката корневой endpoint вернул:
-{"service":"demo-app","version":"1.0.0"}
+## 10. Изменения hardening branch
 
-Подтверждено успешное переключение приложения на предыдущий релиз из docker-release-local.
+В отдельной ветке `fix/audit-hardening` подготовлены дополнительные улучшения:
 
-## ДОПОЛНИТЕЛЬНЫЕ ЗАМЕЧАНИЯ
+- Pull Request запускает lint/test, но не публикует Docker image;
+- права GHCR разделены между jobs;
+- обновлены GitHub Actions до актуальных major versions;
+- добавлен управляемый негативный smoke-test;
+- обновлены Flask, Gunicorn, pytest и Ruff;
+- приложение запускается через Gunicorn от непривилегированного пользователя;
+- добавлены Docker HEALTHCHECK и `.dockerignore`;
+- deploy Compose использует read-only filesystem и ограниченные Linux capabilities;
+- пароль PostgreSQL для локального JCR берётся из игнорируемого `.env`, пример хранится в `.env.example`.
 
-При запуске контейнера на Mac с архитектурой ARM Docker вывел предупреждение: образ собран для linux/amd64, а хост использует linux/arm64.
+Проверка этих изменений должна быть подтверждена PR workflow и последующим успешным push workflow после merge.
 
-Несмотря на предупреждение, контейнер успешно запустился, HTTP-проверки приложения прошли.
+## 11. Финальный checklist перед сдачей
 
-Скриншоты локального JCR и отрицательного smoke-теста отдельно не приложены. Их наличие в отчёте не заявляется.
+- [ ] PR hardening branch прошёл lint/test.
+- [ ] После merge прошли build, Trivy и smoke-test на main.
+- [ ] Ручной отрицательный smoke-test завершился ожидаемой ошибкой.
+- [ ] Добавлены локальные screenshots и terminal logs JCR для заданий 6–8.
+- [ ] Вписано фактическое время rollback.
+- [ ] Добавлены скриншоты занятия 1 и задания 4, если они сохранились.
 
-## ИТОГ
-
-Основная CI/CD-цепочка успешно проверена: от коммита и автоматических тестов до сборки, сканирования, публикации Docker-образа и smoke-теста.
-
-Локальная интеграция с JFrog Container Registry подтверждена реальными операциями загрузки, promotion и deployment.
-
-Для версий 1.0.0 и 1.0.1 подтверждена публикация в release-репозиторий. Новая версия 1.0.1 успешно развёрнута, затем выполнен rollback на 1.0.0.
-
-Задания 6, 7 и 8 проверены на практике.
+Не публиковать `.env`, `jcr-keys/master.key`, PAT, Docker credentials и `~/.jfrog/`.
