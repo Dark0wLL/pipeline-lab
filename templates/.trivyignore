@@ -1,3 +1,3 @@
-# Add one CVE ID per line only after reviewing the Trivy report.
-# Include a clear justification and a date/condition for reassessment.
-# Do not add made-up or blanket CVE suppressions.
+# Добавляйте только по одному идентификатору CVE в строке и только после проверки отчёта Trivy.
+# Указывайте чёткое обоснование и дату или условие повторной оценки.
+# Не добавляйте вымышленные идентификаторы CVE и массовые исключения.
