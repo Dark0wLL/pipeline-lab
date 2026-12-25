@@ -19,7 +19,7 @@
 - tag `v1.0.0`: https://github.com/Dark0wLL/pipeline-lab/actions/runs/50899300711
 - tag `v1.0.1`: https://github.com/Dark0wLL/pipeline-lab/actions/runs/50903543437
 
-Во всех указанных успешных запусках завершились три job: lint-test, build-scan-push и smoke-test.
+Во всех указанных успешных запусках завершились три job: lint-test, build-scan-push и smoke-test. После объединения hardening-изменений в main повторно подтверждён полный успешный pipeline: https://github.com/Dark0wLL/pipeline-lab/actions/runs/51757682674 (25 декабря 2026 года, commit 3165f98e7633e0d4f9918ee96210a992c30bf916).
 
 ### 1.1. Локальное приложение
 
@@ -220,12 +220,12 @@ GitHub подтверждает успешные CI jobs для main, v1.0.0 и 
 - deploy Compose использует read-only filesystem и ограниченные Linux capabilities;
 - пароль PostgreSQL для локального JCR берётся из игнорируемого `.env`, пример хранится в `.env.example`.
 
-Проверка этих изменений должна быть подтверждена PR workflow и последующим успешным push workflow после merge.
+Проверка после merge подтверждена запуском https://github.com/Dark0wLL/pipeline-lab/actions/runs/51757682674: lint-test, build-scan-push и smoke-test завершились success. В smoke-test получены \`{"status":"ok"}\` и ожидаемый SHA версии приложения; cleanup также завершился успешно.
 
 ## 11. Финальный checklist перед сдачей
 
-- [ ] PR hardening branch прошёл lint/test.
-- [ ] После merge прошли build, Trivy и smoke-test на main.
+- [x] PR hardening branch прошёл lint/test.
+- [x] После merge прошли build, Trivy и smoke-test на main: run 51757682674.
 - [ ] Ручной отрицательный smoke-test завершился ожидаемой ошибкой.
 - [ ] Добавлены локальные screenshots и terminal logs JCR для заданий 6–8.
 - [ ] Вписано фактическое время rollback.
