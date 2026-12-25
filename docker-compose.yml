@@ -1,5 +1,5 @@
-# Local JFrog Container Registry (JCR) lab environment.
-# Credentials are loaded from the ignored .env file; never commit that file.
+# Локальное окружение лабораторной работы с JFrog Container Registry (JCR).
+# Учётные данные загружаются из игнорируемого Git файла .env; никогда не добавляйте его в коммиты.
 services:
   postgres:
     image: postgres:16-alpine
