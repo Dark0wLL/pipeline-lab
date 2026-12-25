@@ -88,7 +88,6 @@ jobs:
         with:
           context: ./app
           load: true
-          push: false
           tags: ${{ env.IMAGE }}:sha-${{ github.sha }}
           build-args: |
             APP_VERSION=${{ steps.app-version.outputs.version }}
